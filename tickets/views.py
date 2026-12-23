@@ -3,6 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -31,13 +32,20 @@ def signup(request):
 @login_required
 def ticket_list(request):
     tickets = visible_tickets(request.user)
+    # Dashboard numbers, counted before the search and status filters.
+    stats = tickets.aggregate(
+        total=Count("id"),
+        open=Count("id", filter=Q(status=Ticket.Status.OPEN)),
+        in_progress=Count("id", filter=Q(status=Ticket.Status.IN_PROGRESS)),
+        resolved=Count("id", filter=Q(status=Ticket.Status.RESOLVED)),
+    )
     status = request.GET.get("status", "")
     query = request.GET.get("q", "")
     if status:
         tickets = tickets.filter(status=status)
     if query:
         tickets = tickets.filter(title__icontains=query)
-    context = {"tickets": tickets, "statuses": Ticket.Status.choices, "status": status, "q": query}
+    context = {"tickets": tickets, "statuses": Ticket.Status.choices, "status": status, "q": query, "stats": stats}
     # HTMX requests only need the table, not the whole page.
     partial = request.headers.get("HX-Request")
     return render(request, "tickets/_table.html" if partial else "tickets/list.html", context)

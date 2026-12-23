@@ -1,16 +1,18 @@
-<table class="table table-hover bg-white">
-  <thead><tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Agent</th></tr></thead>
-  <tbody>
-    {% for t in tickets %}
-      <tr>
-        <td>{{ t.pk }}</td>
-        <td><a href="{% url 'ticket_detail' t.pk %}">{{ t.title }}</a></td>
-        <td>{{ t.get_priority_display }}</td>
-        <td>{{ t.get_status_display }}</td>
-        <td>{{ t.assigned_to|default:"Unassigned" }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5" class="text-center text-muted">No tickets found.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Agent</th></tr></thead>
+    <tbody>
+      {% for ticket in tickets %}
+        <tr>
+          <td>{{ ticket.pk }}</td>
+          <td><a class="text-decoration-none fw-semibold" href="{% url 'ticket_detail' ticket.pk %}">{{ ticket.title }}</a></td>
+          <td>{% include "tickets/_priority.html" %}</td>
+          <td>{% include "tickets/_status.html" %}</td>
+          <td>{{ ticket.assigned_to|default:"Unassigned" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-body-secondary py-4">No tickets found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

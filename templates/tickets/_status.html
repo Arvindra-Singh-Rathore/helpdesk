@@ -1,0 +1,1 @@
+<span class="badge {% if ticket.status == 'open' %}text-bg-primary{% elif ticket.status == 'in_progress' %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ ticket.get_status_display }}</span>

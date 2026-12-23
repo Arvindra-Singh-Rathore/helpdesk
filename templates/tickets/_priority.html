@@ -1,0 +1,1 @@
+<span class="badge {% if ticket.priority == 'high' %}text-bg-danger{% elif ticket.priority == 'medium' %}text-bg-info{% else %}text-bg-secondary{% endif %}">{{ ticket.get_priority_display }}</span>

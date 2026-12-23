@@ -1,32 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="h3">#{{ ticket.pk }} {{ ticket.title }}</h1>
-<p class="text-muted">
-  {{ ticket.get_status_display }} | {{ ticket.get_priority_display }} priority |
-  raised by {{ ticket.created_by }} | agent: {{ ticket.assigned_to|default:"unassigned" }}
-</p>
-<p>{{ ticket.description|linebreaksbr }}</p>
+<a class="text-decoration-none" href="{% url 'ticket_list' %}">← All tickets</a>
 
-{% if is_agent and ticket.status == "open" and not ticket.assigned_to %}
-  <form method="post" action="{% url 'ticket_claim' ticket.pk %}">
-    {% csrf_token %}<button class="btn btn-success">Pick up ticket</button>
-  </form>
-{% elif ticket.status == "in_progress" and ticket.assigned_to == user %}
-  <form method="post" action="{% url 'ticket_resolve' ticket.pk %}">
-    {% csrf_token %}<button class="btn btn-success">Mark resolved</button>
-  </form>
-{% endif %}
+<div class="card shadow-sm my-3"><div class="card-body p-4">
+  <h1 class="h4">#{{ ticket.pk }} {{ ticket.title }}</h1>
+  <div class="mb-3">{% include "tickets/_status.html" %} {% include "tickets/_priority.html" %}</div>
+  <p class="text-body-secondary small">
+    Raised by {{ ticket.created_by }} | Agent: {{ ticket.assigned_to|default:"unassigned" }}
+  </p>
+  <p class="mb-0">{{ ticket.description|linebreaksbr }}</p>
 
-<hr>
+  {% if is_agent and ticket.status == "open" and not ticket.assigned_to %}
+    <form method="post" action="{% url 'ticket_claim' ticket.pk %}" class="mt-3">
+      {% csrf_token %}<button class="btn btn-success">Pick up ticket</button>
+    </form>
+  {% elif ticket.status == "in_progress" and ticket.assigned_to == user %}
+    <form method="post" action="{% url 'ticket_resolve' ticket.pk %}" class="mt-3">
+      {% csrf_token %}<button class="btn btn-success">Mark resolved</button>
+    </form>
+  {% endif %}
+</div></div>
+
+<h2 class="h5">Replies</h2>
 {% for c in ticket.comments.all %}
   <div class="card mb-2"><div class="card-body">
     <strong>{{ c.author }}</strong>
-    <small class="text-muted">{{ c.created_at|date:"d M Y, H:i" }}</small>
+    <small class="text-body-secondary">{{ c.created_at|date:"d M Y, H:i" }}</small>
     <div>{{ c.body|linebreaksbr }}</div>
   </div></div>
+{% empty %}
+  <p class="text-body-secondary">No replies yet.</p>
 {% endfor %}
-<form method="post">
-  {% csrf_token %}{{ form.as_p }}
+<form method="post" class="mt-3">
+  {% csrf_token %}{% include "_form.html" %}
   <button class="btn btn-primary">Send reply</button>
 </form>
 {% endblock %}
