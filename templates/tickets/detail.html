@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">#{{ ticket.pk }} {{ ticket.title }}</h1>
+<p class="text-muted">
+  {{ ticket.get_status_display }} | {{ ticket.get_priority_display }} priority |
+  raised by {{ ticket.created_by }} | agent: {{ ticket.assigned_to|default:"unassigned" }}
+</p>
+<p>{{ ticket.description|linebreaksbr }}</p>
+
+{% if is_agent and ticket.status == "open" and not ticket.assigned_to %}
+  <form method="post" action="{% url 'ticket_claim' ticket.pk %}">
+    {% csrf_token %}<button class="btn btn-success">Pick up ticket</button>
+  </form>
+{% elif ticket.status == "in_progress" and ticket.assigned_to == user %}
+  <form method="post" action="{% url 'ticket_resolve' ticket.pk %}">
+    {% csrf_token %}<button class="btn btn-success">Mark resolved</button>
+  </form>
+{% endif %}
+
+<hr>
+{% for c in ticket.comments.all %}
+  <div class="card mb-2"><div class="card-body">
+    <strong>{{ c.author }}</strong>
+    <small class="text-muted">{{ c.created_at|date:"d M Y, H:i" }}</small>
+    <div>{{ c.body|linebreaksbr }}</div>
+  </div></div>
+{% endfor %}
+<form method="post">
+  {% csrf_token %}{{ form.as_p }}
+  <button class="btn btn-primary">Send reply</button>
+</form>
+{% endblock %}
