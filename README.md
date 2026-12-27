@@ -26,8 +26,7 @@ A ticketing system: users raise tickets, support agents pick them up and resolve
 
 Open http://127.0.0.1:8000
 
-Demo logins (password `demo-pass-123`): `demo_user`, `demo_agent`, `demo_admin`.
-Use these on your own machine only.
+
 
 ## Tests
 
