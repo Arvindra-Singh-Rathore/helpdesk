@@ -25,6 +25,8 @@ class Ticket(models.Model):
         related_name="assigned_tickets",
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    picked_up_at = models.DateTimeField(null=True, blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

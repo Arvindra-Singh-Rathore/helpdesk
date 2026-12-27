@@ -1,0 +1,8 @@
+<div class="d-flex flex-wrap justify-content-center gap-2">
+  <form method="post" action="{% url 'demo_login' 'user' %}">
+    {% csrf_token %}<button class="btn btn-outline-primary">Try as user</button>
+  </form>
+  <form method="post" action="{% url 'demo_login' 'agent' %}">
+    {% csrf_token %}<button class="btn btn-outline-success">Try as agent</button>
+  </form>
+</div>

@@ -2,9 +2,11 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import CommentForm, TicketForm
@@ -29,8 +31,25 @@ def signup(request):
     return render(request, "registration/signup.html", {"form": form})
 
 
-@login_required
+DEMO_ACCOUNTS = {"user": "demo_user", "agent": "demo_agent"}
+
+
+@require_POST
+def demo_login(request, role):
+    """One-click login for visitors. Never signs anyone in as staff."""
+    user = User.objects.filter(
+        username=DEMO_ACCOUNTS.get(role), is_staff=False, is_superuser=False
+    ).first()
+    if user is None:
+        messages.warning(request, "The demo account is not available.")
+        return redirect("login")
+    login(request, user)
+    return redirect("ticket_list")
+
+
 def ticket_list(request):
+    if not request.user.is_authenticated:
+        return render(request, "home.html")
     tickets = visible_tickets(request.user)
     # Dashboard numbers, counted before the search and status filters.
     stats = tickets.aggregate(
@@ -83,7 +102,8 @@ def ticket_claim(request, pk):
         raise PermissionDenied
     # One conditional UPDATE, so two agents cannot claim the same ticket.
     claimed = Ticket.objects.filter(pk=pk, assigned_to=None, status=Ticket.Status.OPEN).update(
-        assigned_to=request.user, status=Ticket.Status.IN_PROGRESS
+        assigned_to=request.user, status=Ticket.Status.IN_PROGRESS,
+        picked_up_at=timezone.now(),
     )
     if not claimed:
         messages.warning(request, "This ticket is no longer available.")
@@ -97,7 +117,7 @@ def ticket_resolve(request, pk):
         raise PermissionDenied
     resolved = Ticket.objects.filter(
         pk=pk, assigned_to=request.user, status=Ticket.Status.IN_PROGRESS
-    ).update(status=Ticket.Status.RESOLVED)
+    ).update(status=Ticket.Status.RESOLVED, resolved_at=timezone.now())
     if not resolved:
         messages.warning(request, "Only the assigned agent can resolve this ticket.")
     return redirect("ticket_detail", pk=pk)

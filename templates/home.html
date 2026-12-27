@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center mx-auto py-4" style="max-width: 40rem">
+  <h1 class="display-5 fw-bold">Support requests, tracked.</h1>
+  <p class="lead text-body-secondary">Raise a ticket, have an agent pick it up, and follow it until it is resolved.</p>
+  <a class="btn btn-primary btn-lg me-2" href="{% url 'login' %}">Log in</a>
+  <a class="btn btn-outline-secondary btn-lg" href="{% url 'signup' %}">Sign up</a>
+  <p class="text-body-secondary mt-4 mb-2">Just looking around? No account needed:</p>
+  {% include "_demo_buttons.html" %}
+</div>
+<div class="row g-3 mt-2">
+  <div class="col-md-4"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">1. Raise</h2><p class="mb-0">Describe the problem and set a priority.</p>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">2. Pick up</h2><p class="mb-0">One agent takes the ticket and replies.</p>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">3. Resolve</h2><p class="mb-0">The agent closes it, with every step on record.</p>
+  </div></div></div>
+</div>
+{% endblock %}

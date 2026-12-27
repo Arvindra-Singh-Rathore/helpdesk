@@ -33,3 +33,14 @@ class TicketTests(TestCase):
         self.client.post(url)
         self.ticket.refresh_from_db()
         self.assertEqual(self.ticket.assigned_to, self.agent1)
+
+    def test_demo_login_never_signs_in_staff(self):
+        User.objects.create_user("demo_user", password="x", is_staff=True)
+        self.client.post(reverse("demo_login", args=["user"]))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_claim_records_the_time(self):
+        self.client.force_login(self.agent1)
+        self.client.post(reverse("ticket_claim", args=[self.ticket.pk]))
+        self.ticket.refresh_from_db()
+        self.assertIsNotNone(self.ticket.picked_up_at)

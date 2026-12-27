@@ -6,18 +6,26 @@
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card shadow-sm"><div class="card-body">
-    <div class="text-body-secondary">Total</div><div class="stat">{{ stats.total }}</div>
-  </div></div></div>
-  <div class="col-6 col-md-3"><div class="card shadow-sm"><div class="card-body">
-    <div class="text-body-secondary">Open</div><div class="stat text-primary">{{ stats.open }}</div>
-  </div></div></div>
-  <div class="col-6 col-md-3"><div class="card shadow-sm"><div class="card-body">
-    <div class="text-body-secondary">In progress</div><div class="stat text-warning">{{ stats.in_progress }}</div>
-  </div></div></div>
-  <div class="col-6 col-md-3"><div class="card shadow-sm"><div class="card-body">
-    <div class="text-body-secondary">Resolved</div><div class="stat text-success">{{ stats.resolved }}</div>
-  </div></div></div>
+  <div class="col-6 col-md-3">
+    <a class="card shadow-sm text-decoration-none {% if status == '' %}border-primary border-2{% endif %}" href="{% url 'ticket_list' %}">
+      <div class="card-body"><div class="text-body-secondary">Total</div><div class="stat text-body">{{ stats.total }}</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a class="card shadow-sm text-decoration-none {% if status == 'open' %}border-primary border-2{% endif %}" href="?status=open">
+      <div class="card-body"><div class="text-body-secondary">Open</div><div class="stat text-primary">{{ stats.open }}</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a class="card shadow-sm text-decoration-none {% if status == 'in_progress' %}border-primary border-2{% endif %}" href="?status=in_progress">
+      <div class="card-body"><div class="text-body-secondary">In progress</div><div class="stat text-warning">{{ stats.in_progress }}</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a class="card shadow-sm text-decoration-none {% if status == 'resolved' %}border-primary border-2{% endif %}" href="?status=resolved">
+      <div class="card-body"><div class="text-body-secondary">Resolved</div><div class="stat text-success">{{ stats.resolved }}</div></div>
+    </a>
+  </div>
 </div>
 
 <div class="card shadow-sm"><div class="card-body">
