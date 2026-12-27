@@ -22,7 +22,7 @@ The first load may take about a minute while the free server wakes up.
 ![Ticket page](screenshots/ticket.png)
 
 ### Dark mode
-![Dashboard in dark mode](screenshots/dark_mode.png)
+![Dashboard in dark mode](screenshots/dark.png)
 
 ## Features
 - Sign up and log in
