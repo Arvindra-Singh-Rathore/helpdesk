@@ -13,7 +13,15 @@ class Ticket(models.Model):
         MEDIUM = "medium", "Medium"
         HIGH = "high", "High"
 
+    class Category(models.TextChoices):
+        HARDWARE = "hardware", "Hardware"
+        SOFTWARE = "software", "Software"
+        NETWORK = "network", "Network"
+        OTHER = "other", "Other"
+
     title = models.CharField(max_length=150)
+    category = models.CharField(max_length=10, choices=Category.choices, default=Category.OTHER)
+    ai_suggested = models.BooleanField(default=False)
     description = models.TextField()
     priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.MEDIUM)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)

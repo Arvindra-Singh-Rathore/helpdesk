@@ -4,9 +4,16 @@ from .models import Comment, Ticket
 
 
 class TicketForm(forms.ModelForm):
+    category = forms.ChoiceField(
+        choices=[("", "Auto (AI suggests)")] + Ticket.Category.choices, required=False
+    )
+    priority = forms.ChoiceField(
+        choices=[("", "Auto (AI suggests)")] + Ticket.Priority.choices, required=False
+    )
+
     class Meta:
         model = Ticket
-        fields = ["title", "description", "priority"]
+        fields = ["title", "description", "category", "priority"]
 
 
 class CommentForm(forms.ModelForm):

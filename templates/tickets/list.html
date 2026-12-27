@@ -31,8 +31,16 @@
 <div class="card shadow-sm"><div class="card-body">
   <form class="row g-2 mb-3" hx-get="{% url 'ticket_list' %}" hx-target="#tickets"
         hx-trigger="input changed delay:300ms, change, submit">
-    <div class="col-md-8"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by title"></div>
-    <div class="col-md-4">
+    <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by title"></div>
+    <div class="col-md-3">
+      <select class="form-select" name="category">
+        <option value="">All categories</option>
+        {% for value, label in categories %}
+          <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
       <select class="form-select" name="status">
         <option value="">All statuses</option>
         {% for value, label in statuses %}

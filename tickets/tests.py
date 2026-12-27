@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
@@ -44,3 +46,10 @@ class TicketTests(TestCase):
         self.client.post(reverse("ticket_claim", args=[self.ticket.pk]))
         self.ticket.refresh_from_db()
         self.assertIsNotNone(self.ticket.picked_up_at)
+
+    def test_ticket_is_saved_when_ai_is_unavailable(self):
+        self.client.force_login(self.owner)
+        with patch("tickets.views.suggest", return_value=None):
+            self.client.post(reverse("ticket_create"), {"title": "No AI", "description": "D"})
+        ticket = Ticket.objects.get(title="No AI")
+        self.assertEqual((ticket.category, ticket.priority), ("other", "medium"))

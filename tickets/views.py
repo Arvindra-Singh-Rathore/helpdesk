@@ -4,11 +4,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from .ai import suggest
 from .forms import CommentForm, TicketForm
 from .models import Ticket
 
@@ -60,11 +62,19 @@ def ticket_list(request):
     )
     status = request.GET.get("status", "")
     query = request.GET.get("q", "")
+    category = request.GET.get("category", "")
     if status:
         tickets = tickets.filter(status=status)
     if query:
         tickets = tickets.filter(title__icontains=query)
-    context = {"tickets": tickets, "statuses": Ticket.Status.choices, "status": status, "q": query, "stats": stats}
+    if category:
+        tickets = tickets.filter(category=category)
+    page = Paginator(tickets, 8).get_page(request.GET.get("page"))
+    # Keep the filters in the page links.
+    params = request.GET.copy()
+    params.pop("page", None)
+    context = {"categories": Ticket.Category.choices, "category": category,
+               "params": params.urlencode(), "tickets": page, "statuses": Ticket.Status.choices, "status": status, "q": query, "stats": stats}
     # HTMX requests only need the table, not the whole page.
     partial = request.headers.get("HX-Request")
     return render(request, "tickets/_table.html" if partial else "tickets/list.html", context)
@@ -76,6 +86,16 @@ def ticket_create(request):
     if form.is_valid():
         ticket = form.save(commit=False)
         ticket.created_by = request.user
+        chosen_category = form.cleaned_data["category"]
+        chosen_priority = form.cleaned_data["priority"]
+        hint = None
+        if not (chosen_category and chosen_priority):
+            hint = suggest(ticket.title, ticket.description)
+        ticket.ai_suggested = hint is not None
+        hint = hint or {"category": Ticket.Category.OTHER, "priority": Ticket.Priority.MEDIUM}
+        # A choice made by the user always wins over the suggestion.
+        ticket.category = chosen_category or hint["category"]
+        ticket.priority = chosen_priority or hint["priority"]
         ticket.save()
         return redirect("ticket_detail", pk=ticket.pk)
     return render(request, "tickets/create.html", {"form": form})
