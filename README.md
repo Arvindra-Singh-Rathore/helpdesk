@@ -4,6 +4,12 @@ A ticketing system: users raise tickets, support agents pick them up and resolve
 
 **Stack:** Django, HTMX, Bootstrap, PostgreSQL (Neon), with SQLite as a local fallback.
 
+
+**Live demo:** https://helpdesk-7hx4.onrender.com/
+
+Demo logins: `demo_user` or `demo_agent`, password `demo-pass-123`.
+The first load may take about a minute while the free server wakes up.
+
 ## Features
 - Sign up and log in
 - Users see only their own tickets; agents see all
@@ -26,8 +32,7 @@ A ticketing system: users raise tickets, support agents pick them up and resolve
 
 Open http://127.0.0.1:8000
 
-Demo logins (password `demo-pass-123`): `demo_user`, `demo_agent`, `demo_admin`.
-Use these on your own machine only.
+
 
 ## Tests
 
