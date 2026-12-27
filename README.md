@@ -10,6 +10,20 @@ A ticketing system: users raise tickets, support agents pick them up and resolve
 Demo logins: `demo_user` or `demo_agent`, password `demo-pass-123`.
 The first load may take about a minute while the free server wakes up.
 
+## Screenshots
+
+### Landing page
+![Landing page](screenshots/home.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Ticket page
+![Ticket page](screenshots/ticket.png)
+
+### Dark mode
+![Dashboard in dark mode](screenshots/dark_mode.png)
+
 ## Features
 - Sign up and log in
 - Users see only their own tickets; agents see all
